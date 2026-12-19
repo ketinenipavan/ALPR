@@ -1,0 +1,310 @@
+@import "tailwindcss";
+
+/*
+ * Theme 1 (Default): Olive & Graphite — Enterprise Warm Light + Charcoal Sidebar
+ * Strictly avoids Blue, Purple, and Cyan across all surfaces and accents.
+ */
+:root,
+[data-theme='olive-graphite'] {
+  --bg-canvas: #F7F6F2;
+  --bg-surface: #FFFFFF;
+  --bg-inset: #F1EFE9;
+  --bg-hover: #ECEAE2;
+  --bg-frame: #1C1E1B;
+
+  --bg-sidebar: #252824;
+  --bg-sidebar-hover: #30342E;
+  --bg-sidebar-active: #393F36;
+  --border-sidebar: #383C35;
+  --text-sidebar: #F7F6F2;
+  --text-sidebar-muted: #A9ABA1;
+
+  --border-subtle: #E7E6E0;
+  --border-strong: #CFCBC0;
+
+  --text-primary: #252824;
+  --text-secondary: #777970;
+  --text-muted: #8E9086;
+
+  --accent-primary: #78845A;
+  --accent-hover: #646F49;
+  --accent-fg: #FFFFFF;
+  --accent-soft: rgba(120, 132, 90, 0.12);
+  --accent-border: rgba(120, 132, 90, 0.36);
+
+  --accent-secondary: #405A45;
+  --accent-secondary-hover: #334A38;
+  --accent-secondary-soft: rgba(64, 90, 69, 0.12);
+  --accent-secondary-border: rgba(64, 90, 69, 0.34);
+
+  --status-auth: #405A45;
+  --status-auth-text: #2F4734;
+  --status-auth-bg: #EDF2EE;
+  --status-auth-border: #C2D4C5;
+
+  --status-warn: #D6A04A;
+  --status-warn-text: #8C601B;
+  --status-warn-bg: #FAF3E5;
+  --status-warn-border: #E8CF9F;
+
+  --status-alert: #C56B62;
+  --status-alert-text: #99433B;
+  --status-alert-bg: #F9ECEB;
+  --status-alert-border: #E5B9B4;
+
+  --card-shadow: 0 1px 2px rgba(37, 40, 36, 0.04);
+}
+
+/*
+ * Theme 2: Warm Sand & Forest — Soft Stone Surface + Forest Green Primary
+ */
+[data-theme='warm-sand'] {
+  --bg-canvas: #F3F0E8;
+  --bg-surface: #FCFBF8;
+  --bg-inset: #EAE6DC;
+  --bg-hover: #E2DDD1;
+  --bg-frame: #1A1C18;
+
+  --bg-sidebar: #222520;
+  --bg-sidebar-hover: #2E322B;
+  --bg-sidebar-active: #373D34;
+  --border-sidebar: #353932;
+  --text-sidebar: #F5F4EF;
+  --text-sidebar-muted: #A4A69C;
+
+  --border-subtle: #DFDCD2;
+  --border-strong: #C5C1B4;
+
+  --text-primary: #252824;
+  --text-secondary: #6E7066;
+  --text-muted: #888A80;
+
+  --accent-primary: #405A45;
+  --accent-hover: #334937;
+  --accent-fg: #FFFFFF;
+  --accent-soft: rgba(64, 90, 69, 0.12);
+  --accent-border: rgba(64, 90, 69, 0.35);
+
+  --accent-secondary: #78845A;
+  --accent-secondary-hover: #646F49;
+  --accent-secondary-soft: rgba(120, 132, 90, 0.14);
+  --accent-secondary-border: rgba(120, 132, 90, 0.36);
+
+  --status-auth: #405A45;
+  --status-auth-text: #2F4734;
+  --status-auth-bg: #EAF1EB;
+  --status-auth-border: #BED1C1;
+
+  --status-warn: #D6A04A;
+  --status-warn-text: #8A5E18;
+  --status-warn-bg: #FAF1DF;
+  --status-warn-border: #E5C993;
+
+  --status-alert: #C56B62;
+  --status-alert-text: #964139;
+  --status-alert-bg: #F8E9E7;
+  --status-alert-border: #E2B3AD;
+
+  --card-shadow: 0 1px 2px rgba(37, 40, 36, 0.05);
+}
+
+/*
+ * Theme 3: Charcoal Control — Low-Glare Olive & Graphite Dark Workspace
+ */
+[data-theme='charcoal-control'] {
+  --bg-canvas: #1B1D1A;
+  --bg-surface: #252824;
+  --bg-inset: #2E322C;
+  --bg-hover: #363B34;
+  --bg-frame: #131512;
+
+  --bg-sidebar: #1D201C;
+  --bg-sidebar-hover: #282C26;
+  --bg-sidebar-active: #333830;
+  --border-sidebar: #32362F;
+  --text-sidebar: #F2F1EC;
+  --text-sidebar-muted: #9B9D93;
+
+  --border-subtle: #373B34;
+  --border-strong: #4A4F46;
+
+  --text-primary: #F2F1EC;
+  --text-secondary: #B1B3A9;
+  --text-muted: #84867D;
+
+  --accent-primary: #8C9B68;
+  --accent-hover: #9AA976;
+  --accent-fg: #181A17;
+  --accent-soft: rgba(140, 155, 104, 0.18);
+  --accent-border: rgba(140, 155, 104, 0.42);
+
+  --accent-secondary: #5B7D61;
+  --accent-secondary-hover: #6C9172;
+  --accent-secondary-soft: rgba(91, 125, 97, 0.18);
+  --accent-secondary-border: rgba(91, 125, 97, 0.4);
+
+  --status-auth: #5B7D61;
+  --status-auth-text: #A2C4A7;
+  --status-auth-bg: rgba(91, 125, 97, 0.2);
+  --status-auth-border: rgba(111, 150, 118, 0.4);
+
+  --status-warn: #D6A04A;
+  --status-warn-text: #E5BA72;
+  --status-warn-bg: rgba(214, 160, 74, 0.16);
+  --status-warn-border: rgba(214, 160, 74, 0.38);
+
+  --status-alert: #C56B62;
+  --status-alert-text: #DF958E;
+  --status-alert-bg: rgba(197, 107, 98, 0.18);
+  --status-alert-border: rgba(197, 107, 98, 0.4);
+
+  --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+}
+
+.panel,
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.875rem;
+  box-shadow: var(--card-shadow);
+}
+
+.panel-inset,
+.surface-inset {
+  background-color: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.625rem;
+}
+
+.control-input {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.625rem;
+  color: var(--text-primary);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.control-input::placeholder {
+  color: var(--text-muted);
+}
+
+.control-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.btn-primary {
+  background-color: var(--accent-primary);
+  color: var(--accent-fg);
+  border-radius: 0.625rem;
+  transition: background-color 150ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.btn-forest {
+  background-color: var(--accent-secondary);
+  color: #ffffff;
+  border-radius: 0.625rem;
+  transition: background-color 150ms ease;
+}
+
+.btn-forest:hover:not(:disabled) {
+  background-color: var(--accent-secondary-hover);
+}
+
+.btn-outline {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 0.625rem;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background-color: var(--bg-hover);
+}
+
+.plate-readout {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: 0.08em;
+}
+
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--accent-primary);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+/* Printable Report Styles */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #252824 !important;
+  }
+
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .surface-card,
+  .surface-inset {
+    box-shadow: none !important;
+    border-color: #d3d1c8 !important;
+    break-inside: avoid;
+  }
+}
