@@ -32,7 +32,7 @@ export interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export const OPERATORS_STORAGE_KEY = 'alpr_vision_operators_v1';
+export const OPERATORS_STORAGE_KEY = 'alpr_vision_operators_v2';
 export const SETTINGS_STORAGE_KEY = 'alpr_vision_settings_v1';
 
 function readOperatorsSnapshot(): OperatorAccount[] {

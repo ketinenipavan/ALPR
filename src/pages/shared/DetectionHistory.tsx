@@ -4,6 +4,7 @@ import DataTable, { type TableColumn } from '../../components/common/DataTable';
 import Modal from '../../components/common/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
 import DetectionResult from '../../components/detection/DetectionResult';
+import { useAuth } from '../../context/AuthContext';
 import { useAppContext } from '../../context/AppContext';
 import { exportToCsv } from '../../utils/csvExport';
 import { formatConfidence } from '../../utils/formatters';
@@ -12,6 +13,7 @@ import type { DetectionRecord } from '../../types/alpr';
 const PAGE_SIZE = 6;
 
 export default function DetectionHistory() {
+  const { session } = useAuth();
   const { detections } = useAppContext();
 
   const [plateSearch, setPlateSearch] = useState('');
@@ -20,9 +22,14 @@ export default function DetectionHistory() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedRecord, setSelectedRecord] = useState<DetectionRecord | null>(null);
 
+  const scopedDetections = useMemo(() => {
+    if (session.role === 'management') return detections;
+    return detections.filter((item) => item.operatorId === session.user?.id);
+  }, [detections, session.role, session.user?.id]);
+
   const filteredRecords = useMemo(() => {
     const query = plateSearch.trim().toLowerCase();
-    return detections.filter((item) => {
+    return scopedDetections.filter((item) => {
       const matchesPlate =
         !query ||
         item.plateNumber.toLowerCase().includes(query) ||
@@ -35,7 +42,7 @@ export default function DetectionHistory() {
 
       return matchesPlate && matchesDate && matchesStatus;
     });
-  }, [detections, plateSearch, dateFilter, statusFilter]);
+  }, [scopedDetections, plateSearch, dateFilter, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredRecords.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);

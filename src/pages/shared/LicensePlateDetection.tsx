@@ -2,49 +2,60 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Camera,
   Edit3,
+  Film,
   Image as ImageIcon,
   Loader2,
   Play,
   RotateCcw,
   ScanLine,
+  UploadCloud,
   VideoOff,
   WifiOff,
 } from 'lucide-react';
-import AlertBanner from '../../components/common/AlertBanner';
+import AlertBanner, { type AlertVariant } from '../../components/common/AlertBanner';
 import StatusBadge from '../../components/common/StatusBadge';
 import DetectionResult from '../../components/detection/DetectionResult';
 import ImageUploader from '../../components/detection/ImageUploader';
 import RecognizedVehicleForm from '../../components/detection/RecognizedVehicleForm';
 import { CHECKPOINT_GATES } from '../../data/demoData';
 import { useAppContext } from '../../context/AppContext';
-import { runPlateDetection } from '../../services/detectionService';
+import { runPlateDetection, runVideoPlateDetection } from '../../services/detectionService';
 import {
   captureVideoFrame,
   getImageDimensions,
-  validateImageFile,
+  validateMediaFile,
 } from '../../utils/imageValidation';
+import { formatConfidence } from '../../utils/formatters';
 import type { DetectionOutput } from '../../types/alpr';
 
 export default function LicensePlateDetection() {
   const { recordDetectionResult, addNotification } = useAppContext();
 
-  const [entryMode, setEntryMode] = useState<'image' | 'camera'>('image');
+  const [entryMode, setEntryMode] = useState<'upload' | 'camera'>('upload');
   const [selectedGate, setSelectedGate] = useState(CHECKPOINT_GATES[0].id);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [mediaKind, setMediaKind] = useState<'image' | 'video'>('image');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [resultFrameUrl, setResultFrameUrl] = useState<string | null>(null);
   const [imageDims, setImageDims] = useState<{ width: number; height: number } | null>(null);
   const [validationError, setValidationError] = useState('');
 
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState('');
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const cameraVideoRef = useRef<HTMLVideoElement | null>(null);
+  const uploadVideoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
   const [processingStatus, setProcessingStatus] = useState<string>('Idle');
   const [uploadProgress, setUploadProgress] = useState(0);
   const [detectionResult, setDetectionResult] = useState<DetectionOutput | null>(null);
-  const [resultImageUrl, setResultImageUrl] = useState<string | null>(null);
+  const [videoResults, setVideoResults] = useState<DetectionOutput[]>([]);
+  const [submissionNotice, setSubmissionNotice] = useState<{
+    variant: AlertVariant;
+    title: string;
+    message: string;
+  } | null>(null);
   const [backendError, setBackendError] = useState<{ unavailable?: boolean; message: string } | null>(
     null
   );
@@ -72,7 +83,7 @@ export default function LicensePlateDetection() {
   const startCamera = async () => {
     setCameraError('');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setCameraError('Browser camera capture is not supported. Use Image Upload instead.');
+      setCameraError('Browser camera capture is not supported. Use Upload Media instead.');
       return;
     }
     try {
@@ -80,17 +91,17 @@ export default function LicensePlateDetection() {
         video: { facingMode: 'environment' },
       });
       streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
+      if (cameraVideoRef.current) {
+        cameraVideoRef.current.srcObject = stream;
       }
       setCameraActive(true);
     } catch {
-      setCameraError('Camera access denied or unavailable. Switch to Image Upload.');
+      setCameraError('Camera access denied or unavailable. Switch to Upload Media.');
       setCameraActive(false);
     }
   };
 
-  const handleModeChange = (mode: 'image' | 'camera') => {
+  const handleModeChange = (mode: 'upload' | 'camera') => {
     setEntryMode(mode);
     setCameraError('');
     setValidationError('');
@@ -100,30 +111,48 @@ export default function LicensePlateDetection() {
   };
 
   const handleFileSelect = async (file: File) => {
-    const check = validateImageFile(file);
-    if (!check.valid) {
-      setValidationError(check.error || 'Invalid image file.');
+    const check = validateMediaFile(file, 'both');
+    if (!check.valid || !check.kind) {
+      const msg = check.error || 'Invalid file selection.';
+      setValidationError(msg);
+      setSubmissionNotice({
+        variant: 'error',
+        title: 'Invalid File Selection',
+        message: msg,
+      });
       return;
     }
+
     if (previewUrl && previewUrl.startsWith('blob:')) {
       URL.revokeObjectURL(previewUrl);
     }
+
     const objUrl = URL.createObjectURL(file);
     setValidationError('');
+    setSubmissionNotice(null);
     setBackendError(null);
     setDetectionResult(null);
+    setVideoResults([]);
     setShowManualEntry(false);
     setProcessingStatus('Idle');
+    setUploadProgress(0);
     setSelectedFile(file);
+    setMediaKind(check.kind);
     setPreviewUrl(objUrl);
-    setResultImageUrl(objUrl);
-    const dims = await getImageDimensions(objUrl);
-    setImageDims(dims);
+
+    if (check.kind === 'image') {
+      setResultFrameUrl(objUrl);
+      const dims = await getImageDimensions(objUrl);
+      setImageDims(dims);
+    } else {
+      setResultFrameUrl(null);
+      setImageDims(null);
+    }
   };
 
-  const handleCaptureFrame = async () => {
-    if (!videoRef.current) return;
-    const captured = await captureVideoFrame(videoRef.current, `camera-${Date.now()}.jpg`);
+  const handleCaptureCameraFrame = async () => {
+    if (!cameraVideoRef.current) return;
+    const captured = await captureVideoFrame(cameraVideoRef.current, `camera-${Date.now()}.jpg`);
     if (!captured) {
       setCameraError('Camera stream is not ready yet.');
       return;
@@ -132,10 +161,13 @@ export default function LicensePlateDetection() {
       URL.revokeObjectURL(previewUrl);
     }
     setSelectedFile(captured.file);
+    setMediaKind('image');
     setPreviewUrl(captured.dataUrl);
-    setResultImageUrl(captured.dataUrl);
+    setResultFrameUrl(captured.dataUrl);
     setImageDims({ width: captured.width, height: captured.height });
     setDetectionResult(null);
+    setVideoResults([]);
+    setSubmissionNotice(null);
     setShowManualEntry(false);
     setBackendError(null);
     setProcessingStatus('Idle');
@@ -146,34 +178,37 @@ export default function LicensePlateDetection() {
       URL.revokeObjectURL(previewUrl);
     }
     setSelectedFile(null);
+    setMediaKind('image');
     setPreviewUrl(null);
-    setResultImageUrl(null);
+    setResultFrameUrl(null);
     setImageDims(null);
     setValidationError('');
+    setSubmissionNotice(null);
     setBackendError(null);
     setDetectionResult(null);
+    setVideoResults([]);
     setShowManualEntry(false);
     setProcessingStatus('Idle');
     setUploadProgress(0);
   };
 
-  const handleStartDetection = async () => {
-    if (!selectedFile) {
-      setValidationError('Upload an image or capture a camera frame before starting detection.');
-      return;
-    }
-
+  const submitImageFile = async (
+    imageFile: File,
+    frameUrl: string | null,
+    sourceLabel: string
+  ) => {
     setProcessingStatus('Processing');
     setUploadProgress(0);
+    setSubmissionNotice(null);
     setBackendError(null);
     setDetectionResult(null);
 
     const gateObj = CHECKPOINT_GATES.find((g) => g.id === selectedGate) || CHECKPOINT_GATES[0];
 
     const response = await runPlateDetection({
-      imageFile: selectedFile,
+      imageFile,
       cameraId: gateObj.cameraId,
-      sourceType: entryMode === 'camera' ? 'Camera Capture' : 'Image Upload',
+      sourceType: sourceLabel,
       onUploadProgress: (pct) => setUploadProgress(pct),
     });
 
@@ -194,19 +229,120 @@ export default function LicensePlateDetection() {
       return;
     }
 
+    setUploadProgress(100);
     setDetectionResult(response.result);
-    setResultImageUrl(previewUrl);
+    setResultFrameUrl(frameUrl);
     setProcessingStatus(response.result.status === 'Recognized' ? 'Completed' : 'Failed');
 
-    recordDetectionResult(response.result, previewUrl, {
+    recordDetectionResult(response.result, frameUrl, {
       camera: gateObj.name,
-      sourceType: entryMode === 'camera' ? 'Camera Capture' : 'Image Upload',
+      sourceType: sourceLabel,
     });
 
+    const msg = `${response.result.plate_number} (${response.result.status}) at ${response.result.confidence.toFixed(1)}% confidence.`;
+    setSubmissionNotice({
+      variant: response.result.status === 'Recognized' ? 'success' : 'warning',
+      title: 'Plate Detection Completed',
+      message: msg,
+    });
     addNotification({
       title: 'Plate Detection Completed',
-      message: `${response.result.plate_number} (${response.result.status}) at ${response.result.confidence.toFixed(1)}% confidence.`,
+      message: msg,
       type: response.result.status === 'Recognized' ? 'success' : 'warning',
+    });
+  };
+
+  const handleCaptureVideoFrame = async () => {
+    const vid = uploadVideoRef.current;
+    if (!vid) return;
+    const captured = await captureVideoFrame(vid, `video-frame-${Date.now()}.jpg`);
+    if (!captured) {
+      setValidationError('Play or pause the video on a visible frame before capturing.');
+      return;
+    }
+    setValidationError('');
+    setResultFrameUrl(captured.dataUrl);
+    await submitImageFile(captured.file, captured.dataUrl, 'Video Frame');
+  };
+
+  const handleStartDetection = async () => {
+    if (!selectedFile) {
+      setValidationError(
+        'Upload an image or video, or capture a camera frame before starting detection.'
+      );
+      return;
+    }
+
+    if (mediaKind === 'image') {
+      await submitImageFile(
+        selectedFile,
+        previewUrl,
+        entryMode === 'camera' ? 'Camera Capture' : 'Image Upload'
+      );
+      return;
+    }
+
+    setProcessingStatus('Processing');
+    setUploadProgress(0);
+    setSubmissionNotice(null);
+    setBackendError(null);
+    setVideoResults([]);
+    setDetectionResult(null);
+
+    const gateObj = CHECKPOINT_GATES.find((g) => g.id === selectedGate) || CHECKPOINT_GATES[0];
+
+    const response = await runVideoPlateDetection({
+      videoFile: selectedFile,
+      cameraId: gateObj.cameraId,
+      onUploadProgress: (pct) => setUploadProgress(pct),
+    });
+
+    if (!response.ok || !response.results) {
+      const msg = response.unavailable
+        ? 'Automated video processing is temporarily unavailable. Pause on any vehicle frame and click Capture Frame, or enter the plate details manually below.'
+        : response.error || 'Video upload failed.';
+      setProcessingStatus(response.unavailable ? 'Unavailable' : 'Failed');
+      setBackendError({
+        unavailable: response.unavailable,
+        message: msg,
+      });
+      if (response.unavailable) {
+        setShowManualEntry(true);
+      }
+      addNotification({
+        title: response.unavailable ? 'Video Detection Service Unavailable' : 'Video Upload Failed',
+        message: msg,
+        type: 'warning',
+      });
+      return;
+    }
+
+    setUploadProgress(100);
+    setProcessingStatus('Completed');
+    setVideoResults(response.results);
+    const firstRecognized =
+      response.results.find((r) => r.status === 'Recognized') || response.results[0];
+    if (firstRecognized) {
+      setDetectionResult(firstRecognized);
+    }
+
+    response.results.forEach((item) => {
+      recordDetectionResult(item, resultFrameUrl || previewUrl, {
+        camera: gateObj.name,
+        sourceType: 'Video Upload',
+      });
+    });
+
+    const msg = `Extracted ${response.results.length} detection event(s) from the uploaded video.`;
+    setSubmissionNotice({
+      variant: 'success',
+      title: 'Video Processing Completed',
+      message: msg,
+    });
+    addNotification({
+      title: 'Video Processing Completed',
+      message: msg,
+      type: 'success',
     });
   };
 
@@ -217,17 +353,62 @@ export default function LicensePlateDetection() {
       detectionResult.plate_number !== 'UNREADABLE'
   );
 
+  const isProcessing = processingStatus === 'Processing';
+
   return (
     <div className="space-y-6">
+      <div className="surface-card flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+        <div className="flex items-center gap-3">
+          <div
+            className="flex h-10 w-10 items-center justify-center rounded-xl border"
+            style={{
+              backgroundColor: 'var(--accent-soft)',
+              borderColor: 'var(--accent-border)',
+              color: 'var(--accent-primary)',
+            }}
+          >
+            <ScanLine className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+              License Plate Detection &amp; Vehicle Media
+            </h3>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Upload images (JPG, PNG), videos (MP4, WEBM, MOV, AVI), or capture a live camera frame
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+          <span className="surface-inset inline-flex items-center gap-1.5 px-3 py-1.5">
+            <ImageIcon className="h-3.5 w-3.5" /> Image
+          </span>
+          <span className="surface-inset inline-flex items-center gap-1.5 px-3 py-1.5">
+            <Film className="h-3.5 w-3.5" /> Video
+          </span>
+          <span className="surface-inset inline-flex items-center gap-1.5 px-3 py-1.5">
+            <Camera className="h-3.5 w-3.5" /> Camera
+          </span>
+        </div>
+      </div>
+
+      {submissionNotice && (
+        <AlertBanner
+          variant={submissionNotice.variant}
+          title={submissionNotice.title}
+          message={submissionNotice.message}
+        />
+      )}
+
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="surface-card space-y-5 p-5 xl:col-span-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
             <div>
               <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                1. Capture or Upload Vehicle Image
+                1. Upload Media or Capture Frame
               </h3>
               <p className="text-xs text-[var(--text-secondary)]">
-                Select image input or live camera frame
+                Choose file upload or live camera input
               </p>
             </div>
 
@@ -248,16 +429,16 @@ export default function LicensePlateDetection() {
           <div className="grid grid-cols-2 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-1">
             <button
               type="button"
-              onClick={() => handleModeChange('image')}
+              onClick={() => handleModeChange('upload')}
               className="inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition"
               style={
-                entryMode === 'image'
+                entryMode === 'upload'
                   ? { backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }
                   : { color: 'var(--text-secondary)' }
               }
             >
-              <ImageIcon className="h-3.5 w-3.5" />
-              Image Upload
+              <UploadCloud className="h-3.5 w-3.5" />
+              Upload Media
             </button>
             <button
               type="button"
@@ -274,17 +455,19 @@ export default function LicensePlateDetection() {
             </button>
           </div>
 
-          {entryMode === 'image' ? (
+          {entryMode === 'upload' ? (
             <ImageUploader
               file={selectedFile}
-              mediaKind="image"
-              acceptMode="image"
+              mediaKind={mediaKind}
+              acceptMode="both"
               previewUrl={previewUrl}
               dimensions={imageDims}
+              videoRef={uploadVideoRef}
               error={validationError}
-              isUploading={processingStatus === 'Processing'}
+              isUploading={isProcessing}
               uploadProgress={uploadProgress}
               onFileSelect={handleFileSelect}
+              onCaptureVideoFrame={mediaKind === 'video' ? handleCaptureVideoFrame : undefined}
               onRemove={handleReset}
             />
           ) : (
@@ -295,7 +478,7 @@ export default function LicensePlateDetection() {
               >
                 {cameraActive ? (
                   <video
-                    ref={videoRef}
+                    ref={cameraVideoRef}
                     autoPlay
                     playsInline
                     muted
@@ -326,7 +509,7 @@ export default function LicensePlateDetection() {
                   <>
                     <button
                       type="button"
-                      onClick={handleCaptureFrame}
+                      onClick={handleCaptureCameraFrame}
                       className="btn-primary inline-flex flex-1 items-center justify-center gap-2 px-3 py-2 text-xs font-semibold"
                     >
                       <ScanLine className="h-3.5 w-3.5" />
@@ -345,7 +528,7 @@ export default function LicensePlateDetection() {
 
               {cameraError && <AlertBanner variant="error" message={cameraError} />}
 
-              {previewUrl && (
+              {previewUrl && mediaKind === 'image' && (
                 <div className="surface-inset p-3">
                   <p className="mb-2 text-[11px] font-semibold text-[var(--text-secondary)] uppercase">
                     Captured Frame Preview
@@ -364,26 +547,26 @@ export default function LicensePlateDetection() {
           <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--border-subtle)] pt-4">
             <button
               type="button"
-              disabled={processingStatus === 'Processing' || !selectedFile}
+              disabled={isProcessing || !selectedFile}
               onClick={handleStartDetection}
               className="btn-primary inline-flex flex-1 items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {processingStatus === 'Processing' ? (
+              {isProcessing ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Analyzing Plate...
+                  {uploadProgress > 0 ? `Analyzing (${uploadProgress}%)...` : 'Analyzing...'}
                 </>
               ) : (
                 <>
                   <Play className="h-4 w-4" />
-                  Start Detection
+                  {mediaKind === 'video' ? 'Detect Plates in Video' : 'Start Detection'}
                 </>
               )}
             </button>
 
             <button
               type="button"
-              disabled={processingStatus === 'Processing' || (!selectedFile && !detectionResult)}
+              disabled={isProcessing || (!selectedFile && !detectionResult)}
               onClick={handleReset}
               className="btn-outline inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium disabled:opacity-40"
             >
@@ -442,13 +625,40 @@ export default function LicensePlateDetection() {
                     {backendError.message}
                   </p>
                   <p className="text-[11px] text-[var(--text-secondary)]">
-                    Connect the Python ALPR inference backend for automated extraction, or enter the visible plate number in the form below to store vehicle details in Vehicle Records.
+                    Retry when automated recognition is available, or enter the visible plate number in the form below to store vehicle details in Vehicle Records.
                   </p>
                 </div>
               </div>
             </div>
           ) : (
-            <DetectionResult result={detectionResult} originalImageUrl={resultImageUrl} />
+            <DetectionResult result={detectionResult} originalImageUrl={resultFrameUrl} />
+          )}
+
+          {videoResults.length > 0 && (
+            <div className="surface-inset space-y-2 p-3.5">
+              <p className="text-[11px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+                Video Detections ({videoResults.length})
+              </p>
+              <div className="divide-y divide-[var(--border-subtle)]">
+                {videoResults.map((item, idx) => (
+                  <button
+                    key={`${item.plate_number}-${idx}`}
+                    type="button"
+                    onClick={() => setDetectionResult(item)}
+                    className="flex w-full items-center justify-between gap-2 py-2 text-left text-xs hover:opacity-80"
+                  >
+                    <span className="font-mono text-[var(--text-secondary)]">{item.timestamp}</span>
+                    <span className="plate-readout font-bold text-[var(--text-primary)]">
+                      {item.plate_number}
+                    </span>
+                    <span className="font-mono text-[var(--text-secondary)]">
+                      {formatConfidence(item.confidence)}
+                    </span>
+                    <StatusBadge status={item.status} />
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       </div>
@@ -459,7 +669,7 @@ export default function LicensePlateDetection() {
           detectedVehicleType={detectionResult?.vehicle_type || 'Car'}
           confidence={detectionResult?.confidence ?? null}
           defaultGateId={selectedGate}
-          snapshotUrl={resultImageUrl}
+          snapshotUrl={resultFrameUrl}
         />
       )}
     </div>

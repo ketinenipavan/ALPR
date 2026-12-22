@@ -1,58 +1,57 @@
 @import "tailwindcss";
 
 /*
- * Theme 1 (Default): Olive & Graphite — Enterprise Warm Light + Charcoal Sidebar
- * Strictly avoids Blue, Purple, and Cyan across all surfaces and accents.
+ * Theme 1 (Default): Yellow & White — Clean, Crisp Human-Designed Traffic Console
  */
 :root,
 [data-theme='olive-graphite'] {
-  --bg-canvas: #F7F6F2;
+  --bg-canvas: #F8F9FA;
   --bg-surface: #FFFFFF;
-  --bg-inset: #F1EFE9;
-  --bg-hover: #ECEAE2;
-  --bg-frame: #1C1E1B;
+  --bg-inset: #F4F4F5;
+  --bg-hover: #FEFCE8;
+  --bg-frame: #18181B;
 
-  --bg-sidebar: #252824;
-  --bg-sidebar-hover: #30342E;
-  --bg-sidebar-active: #393F36;
-  --border-sidebar: #383C35;
-  --text-sidebar: #F7F6F2;
-  --text-sidebar-muted: #A9ABA1;
+  --bg-sidebar: #FFFFFF;
+  --bg-sidebar-hover: #FEFCE8;
+  --bg-sidebar-active: #FEF08A;
+  --border-sidebar: #E4E4E7;
+  --text-sidebar: #18181B;
+  --text-sidebar-muted: #52525B;
 
-  --border-subtle: #E7E6E0;
-  --border-strong: #CFCBC0;
+  --border-subtle: #E4E4E7;
+  --border-strong: #D4D4D8;
 
-  --text-primary: #252824;
-  --text-secondary: #777970;
-  --text-muted: #8E9086;
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
 
-  --accent-primary: #78845A;
-  --accent-hover: #646F49;
-  --accent-fg: #FFFFFF;
-  --accent-soft: rgba(120, 132, 90, 0.12);
-  --accent-border: rgba(120, 132, 90, 0.36);
+  --accent-primary: #EAB308;
+  --accent-hover: #CA8A04;
+  --accent-fg: #18181B;
+  --accent-soft: #FEF9C3;
+  --accent-border: #FDE047;
 
-  --accent-secondary: #405A45;
-  --accent-secondary-hover: #334A38;
-  --accent-secondary-soft: rgba(64, 90, 69, 0.12);
-  --accent-secondary-border: rgba(64, 90, 69, 0.34);
+  --accent-secondary: #18181B;
+  --accent-secondary-hover: #27272A;
+  --accent-secondary-soft: #F4F4F5;
+  --accent-secondary-border: #D4D4D8;
 
-  --status-auth: #405A45;
-  --status-auth-text: #2F4734;
-  --status-auth-bg: #EDF2EE;
-  --status-auth-border: #C2D4C5;
+  --status-auth: #15803D;
+  --status-auth-text: #166534;
+  --status-auth-bg: #F0FDF4;
+  --status-auth-border: #BBF7D0;
 
-  --status-warn: #D6A04A;
-  --status-warn-text: #8C601B;
-  --status-warn-bg: #FAF3E5;
-  --status-warn-border: #E8CF9F;
+  --status-warn: #D97706;
+  --status-warn-text: #92400E;
+  --status-warn-bg: #FFFBEB;
+  --status-warn-border: #FDE68A;
 
-  --status-alert: #C56B62;
-  --status-alert-text: #99433B;
-  --status-alert-bg: #F9ECEB;
-  --status-alert-border: #E5B9B4;
+  --status-alert: #DC2626;
+  --status-alert-text: #991B1B;
+  --status-alert-bg: #FEF2F2;
+  --status-alert-border: #FECACA;
 
-  --card-shadow: 0 1px 2px rgba(37, 40, 36, 0.04);
+  --card-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
 }
 
 /*
@@ -181,7 +180,7 @@
 .surface-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 0.875rem;
+  border-radius: 0.75rem;
   box-shadow: var(--card-shadow);
 }
 
@@ -189,13 +188,13 @@
 .surface-inset {
   background-color: var(--bg-inset);
   border: 1px solid var(--border-subtle);
-  border-radius: 0.625rem;
+  border-radius: 0.5rem;
 }
 
 .control-input {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 0.625rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
   color: var(--text-primary);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
@@ -206,19 +205,22 @@
 
 .control-input:focus {
   outline: none;
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 2px var(--accent-soft);
+  border-color: #CA8A04;
+  box-shadow: 0 0 0 2px #FEF08A;
 }
 
 .btn-primary {
   background-color: var(--accent-primary);
   color: var(--accent-fg);
-  border-radius: 0.625rem;
+  border: 1px solid #CA8A04;
+  border-radius: 0.5rem;
+  font-weight: 600;
   transition: background-color 150ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--accent-hover);
+  color: #FFFFFF;
 }
 
 .btn-forest {

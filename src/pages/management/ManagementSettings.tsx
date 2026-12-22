@@ -1,28 +1,19 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   Activity,
   Bell,
   CheckCircle2,
-  Cpu,
   Edit3,
   KeyRound,
-  Lock,
-  LogOut,
   Palette,
   Plus,
-  RefreshCw,
   Save,
   Search,
-  Server,
-  Shield,
   Sliders,
   User,
   UserCheck,
   UserX,
   Users,
-  Wifi,
-  WifiOff,
   type LucideIcon,
 } from 'lucide-react';
 import AlertBanner, { type AlertVariant } from '../../components/common/AlertBanner';
@@ -33,7 +24,6 @@ import OperatorActivityModal from '../../components/operators/OperatorActivityMo
 import OperatorFormModal from '../../components/operators/OperatorFormModal';
 import { useAuth } from '../../context/AuthContext';
 import { THEME_PRESETS, useAppContext } from '../../context/AppContext';
-import { DEFAULT_API_BASE_URL, getApiBaseUrl, setApiBaseUrl } from '../../services/api';
 import { validatePasswordChange } from '../../utils/validators';
 import type {
   DetectionPreferences,
@@ -41,54 +31,27 @@ import type {
   NotificationPreferences,
   OperatorAccount,
   OperatorFormValues,
-  PasswordPolicy,
 } from '../../types/alpr';
 
-type SettingsTabId = 'profile' | 'operators' | 'system' | 'security';
+type SettingsTabId = 'profile' | 'operators' | 'system';
 type OperatorStatusFilter = 'All' | 'Active' | 'Inactive';
 type NotificationKey = Extract<
   keyof NotificationPreferences,
   'failedRecognition' | 'lowConfidence' | 'operatorStatusChanges' | 'backendDisconnect'
->;
-type PasswordBooleanPolicyKey = Extract<
-  keyof PasswordPolicy,
-  'requireUppercase' | 'requireNumber' | 'requireSpecialChar'
 >;
 
 const SETTINGS_TABS: { id: SettingsTabId; label: string; icon: LucideIcon }[] = [
   { id: 'profile', label: 'Management Profile', icon: User },
   { id: 'operators', label: 'Operator Management', icon: Users },
   { id: 'system', label: 'System Settings', icon: Sliders },
-  { id: 'security', label: 'Security Settings', icon: Shield },
-];
-
-const API_CONTRACT_ENDPOINTS = [
-  { method: 'POST', path: '/api/auth/login', purpose: 'Role-based authentication' },
-  { method: 'POST', path: '/api/auth/logout', purpose: 'Session termination' },
-  { method: 'GET', path: '/api/auth/me', purpose: 'Active user profile & role verification' },
-  { method: 'POST', path: '/api/detect', purpose: 'Multipart image plate detection & OCR' },
-  { method: 'POST', path: '/api/detect-video', purpose: 'Multipart video plate detection' },
-  { method: 'GET', path: '/api/history', purpose: 'Retrieve detection history records' },
-  { method: 'GET', path: '/api/statistics', purpose: 'Dashboard operational metrics' },
-  { method: 'GET', path: '/api/vehicle/{plate_number}', purpose: 'Authorized vehicle lookup' },
-  { method: 'GET', path: '/api/vehicle-entries', purpose: 'Centralized intake vehicle records' },
-  { method: 'POST', path: '/api/vehicle-entries', purpose: 'Store recognized vehicle details' },
-  { method: 'GET', path: '/api/operators', purpose: 'List operator accounts' },
-  { method: 'POST', path: '/api/operators', purpose: 'Create operator account' },
-  { method: 'PUT', path: '/api/operators/{operator_id}', purpose: 'Update operator details' },
-  { method: 'DELETE', path: '/api/operators/{operator_id}', purpose: 'Deactivate operator account' },
-  { method: 'GET', path: '/api/reports', purpose: 'Analytics report data' },
-  { method: 'GET', path: '/api/health', purpose: 'Backend connectivity & latency check' },
 ];
 
 export default function ManagementSettings() {
-  const navigate = useNavigate();
-  const { session, logout, changePassword } = useAuth();
+  const { session, changePassword } = useAuth();
   const {
     settings,
     updateSettings,
     updateManagementProfile,
-    apiHealth,
     operators,
     detections,
     addOperator,
@@ -130,9 +93,6 @@ export default function ManagementSettings() {
     message?: string;
     error?: string;
   } | null>(null);
-
-  // 3. System Settings state
-  const [apiUrlInput, setApiUrlInput] = useState(getApiBaseUrl());
 
   const filteredOperators = useMemo(() => {
     const q = opSearch.trim().toLowerCase();
@@ -232,22 +192,6 @@ export default function ManagementSettings() {
       detectionPreferences: {
         ...prev.detectionPreferences,
         [key]: value,
-      },
-    }));
-  };
-
-  const handlePolicyChange = <K extends keyof PasswordPolicy>(
-    key: K,
-    value: PasswordPolicy[K]
-  ) => {
-    updateSettings((prev) => ({
-      ...prev,
-      security: {
-        ...prev.security,
-        passwordPolicy: {
-          ...prev.security.passwordPolicy,
-          [key]: value,
-        },
       },
     }));
   };
@@ -392,12 +336,6 @@ export default function ManagementSettings() {
       label: 'Backend Disconnect Warnings',
       desc: 'Warn when Python API server stops responding to /api/health',
     },
-  ];
-
-  const passwordRules: { key: PasswordBooleanPolicyKey; label: string }[] = [
-    { key: 'requireUppercase', label: 'Require Uppercase Character (A–Z)' },
-    { key: 'requireNumber', label: 'Require Numeric Digit (0–9)' },
-    { key: 'requireSpecialChar', label: 'Require Special Character (!@#...)' },
   ];
 
   return (
@@ -730,7 +668,7 @@ export default function ManagementSettings() {
 
       {/* 3. SYSTEM SETTINGS */}
       {activeTab === 'system' && (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <div className="max-w-3xl space-y-6">
           <div className="space-y-6">
             {/* Theme & Application Preferences */}
             <div className="surface-card space-y-4 p-5">
@@ -856,316 +794,6 @@ export default function ManagementSettings() {
                   />
                 </label>
               ))}
-            </div>
-          </div>
-
-          {/* Backend Connection & System Health */}
-          <div className="space-y-6">
-            <div className="surface-card space-y-4 p-5">
-              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-                <div className="flex items-center gap-2">
-                  <Server className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
-                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                    Backend Connection &amp; Health
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setApiBaseUrl(apiUrlInput);
-                    apiHealth.refreshHealth();
-                  }}
-                  className="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
-                >
-                  <RefreshCw
-                    className={`h-3.5 w-3.5 ${apiHealth.state === 'checking' ? 'animate-spin' : ''}`}
-                  />
-                  Test Connection
-                </button>
-              </div>
-
-              <div className="surface-inset space-y-3 p-4 text-xs">
-                <div>
-                  <label className="mb-1 block text-[11px] font-medium text-[var(--text-secondary)]">
-                    Python Backend Base URL
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={apiUrlInput}
-                      onChange={(e) => setApiUrlInput(e.target.value)}
-                      className="control-input flex-1 px-3 py-1.5 font-mono text-xs"
-                      placeholder={DEFAULT_API_BASE_URL}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setApiUrlInput(DEFAULT_API_BASE_URL);
-                        setApiBaseUrl(DEFAULT_API_BASE_URL);
-                        apiHealth.refreshHealth();
-                      }}
-                      className="btn-outline px-3 py-1.5 text-xs"
-                    >
-                      Reset
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-3">
-                  <span className="text-[var(--text-secondary)]">Health Check (/api/health)</span>
-                  {apiHealth.state === 'online' ? (
-                    <span
-                      className="inline-flex items-center gap-1.5 font-semibold"
-                      style={{ color: 'var(--status-auth-text)' }}
-                    >
-                      <Wifi className="h-3.5 w-3.5" />
-                      Connected ({apiHealth.latencyMs}ms)
-                    </span>
-                  ) : (
-                    <span
-                      className="inline-flex items-center gap-1.5 font-semibold"
-                      style={{ color: 'var(--status-warn-text)' }}
-                    >
-                      <WifiOff className="h-3.5 w-3.5" />
-                      Offline
-                    </span>
-                  )}
-                </div>
-
-                {apiHealth.error && <AlertBanner variant="error" message={apiHealth.error} />}
-              </div>
-
-              <div className="max-h-72 overflow-y-auto rounded-xl border border-[var(--border-subtle)]">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[var(--bg-inset)] text-[10px] text-[var(--text-secondary)] uppercase">
-                    <tr>
-                      <th className="px-3 py-2">Method</th>
-                      <th className="px-3 py-2">Endpoint</th>
-                      <th className="px-3 py-2">Purpose</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-subtle)]">
-                    {API_CONTRACT_ENDPOINTS.map((ep) => (
-                      <tr key={`${ep.method}-${ep.path}`} className="bg-[var(--bg-surface)]">
-                        <td
-                          className="px-3 py-2 font-mono font-semibold"
-                          style={{ color: 'var(--accent-primary)' }}
-                        >
-                          {ep.method}
-                        </td>
-                        <td className="px-3 py-2 font-mono text-[var(--text-primary)]">{ep.path}</td>
-                        <td className="px-3 py-2 text-[var(--text-secondary)]">{ep.purpose}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="surface-card space-y-2.5 p-5 text-xs">
-              <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
-                <Cpu className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                  System Health Information
-                </h3>
-              </div>
-              {[
-                ['Application', 'ALPR Vision — Role-Based Recognition Console'],
-                ['Frontend Stack', 'React 18 · TypeScript · Vite · Tailwind CSS v4 · Recharts · Axios'],
-                ['Backend Integration', 'Python Flask / FastAPI REST Ready'],
-                ['Active Operators', `${operators.filter((o) => o.status === 'Active').length} Active`],
-              ].map(([k, v]) => (
-                <div
-                  key={k}
-                  className="surface-inset flex items-center justify-between gap-2 px-3 py-2"
-                >
-                  <span className="text-[var(--text-secondary)]">{k}</span>
-                  <span className="font-mono font-medium text-[var(--text-primary)]">{v}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 4. SECURITY SETTINGS */}
-      {activeTab === 'security' && (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-          {/* Session Management & Preferences */}
-          <div className="space-y-6">
-            <div className="surface-card space-y-4 p-5 text-xs">
-              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-                <div className="flex items-center gap-2">
-                  <Lock className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
-                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                    Session Management
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await logout();
-                    navigate('/login', { replace: true });
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold"
-                  style={{
-                    backgroundColor: 'var(--status-alert-bg)',
-                    border: '1px solid var(--status-alert-border)',
-                    color: 'var(--status-alert-text)',
-                  }}
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  End Session
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                <div className="surface-inset flex items-center justify-between px-3 py-2.5">
-                  <span className="text-[var(--text-secondary)]">Authenticated Identity</span>
-                  <span className="font-mono font-semibold text-[var(--text-primary)]">
-                    {session.user?.id} ({session.role})
-                  </span>
-                </div>
-                <div className="surface-inset flex items-center justify-between px-3 py-2.5">
-                  <span className="text-[var(--text-secondary)]">Persistence Mode</span>
-                  <span className="font-mono font-medium text-[var(--text-primary)]">
-                    {session.rememberMe ? 'localStorage (Remembered)' : 'sessionStorage (Session)'}
-                  </span>
-                </div>
-                <div className="surface-inset flex items-center justify-between px-3 py-2.5">
-                  <span className="text-[var(--text-secondary)]">Auth Transport</span>
-                  <span className="font-mono font-medium text-[var(--text-primary)]">
-                    {session.authMode === 'backend' ? 'Backend Session Token' : 'Local Session'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="surface-inset flex items-center justify-between gap-4 p-3">
-                <div>
-                  <p className="font-semibold text-[var(--text-primary)]">
-                    Idle Session Timeout (Minutes)
-                  </p>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
-                    Recommended backend token expiration policy
-                  </p>
-                </div>
-                <select
-                  value={settings.security.sessionTimeoutMinutes}
-                  onChange={(e) =>
-                    updateSettings((prev) => ({
-                      ...prev,
-                      security: {
-                        ...prev.security,
-                        sessionTimeoutMinutes: Number(e.target.value),
-                      },
-                    }))
-                  }
-                  className="control-input px-2.5 py-1.5 font-mono text-xs"
-                >
-                  <option value={15}>15 min</option>
-                  <option value={30}>30 min</option>
-                  <option value={60}>60 min</option>
-                  <option value={120}>120 min</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Password Policy */}
-            <div className="surface-card space-y-3 p-5 text-xs">
-              <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
-                <KeyRound className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Password Policy
-                </h3>
-              </div>
-
-              <div className="surface-inset flex items-center justify-between p-3">
-                <span className="font-medium text-[var(--text-primary)]">Minimum Length</span>
-                <select
-                  value={settings.security.passwordPolicy.minLength}
-                  onChange={(e) => handlePolicyChange('minLength', Number(e.target.value))}
-                  className="control-input px-2.5 py-1 font-mono text-xs"
-                >
-                  <option value={8}>8 characters</option>
-                  <option value={10}>10 characters</option>
-                  <option value={12}>12 characters</option>
-                </select>
-              </div>
-
-              {passwordRules.map((rule) => (
-                <label
-                  key={rule.key}
-                  className="surface-inset flex cursor-pointer items-center justify-between p-3"
-                >
-                  <span className="font-medium text-[var(--text-primary)]">{rule.label}</span>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(settings.security.passwordPolicy[rule.key])}
-                    onChange={(e) => handlePolicyChange(rule.key, e.target.checked)}
-                    className="h-4 w-4"
-                  />
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Role-Based Access Matrix */}
-          <div className="surface-card space-y-4 p-5 text-xs">
-            <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
-              <Shield className="h-4 w-4" style={{ color: 'var(--accent-secondary)' }} />
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                Role-Based Access Control Matrix
-              </h3>
-            </div>
-
-            <p className="leading-relaxed text-[var(--text-secondary)]">
-              Access restrictions are enforced at route level via <code className="font-mono">ProtectedRoute</code> and must be mirrored in backend API middleware for production deployments.
-            </p>
-
-            <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)]">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--bg-inset)] text-[10px] text-[var(--text-secondary)] uppercase">
-                  <tr>
-                    <th className="px-3.5 py-2.5">Module / Capability</th>
-                    <th className="px-3.5 py-2.5">Operator</th>
-                    <th className="px-3.5 py-2.5">Management</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border-subtle)]">
-                  {[
-                    ['Role Dashboard', 'Allowed', 'Allowed'],
-                    ['License Plate Detection', 'Allowed', 'Allowed'],
-                    ['Upload Vehicle Media (Image & Video)', 'Allowed', 'Allowed'],
-                    ['Detection History & CSV Export', 'Allowed', 'Allowed'],
-                    ['Centralized Vehicle Records Intake', 'Allowed', 'Allowed'],
-                    ['Profile & Password Management', 'Restricted', 'Allowed'],
-                    ['Analytics & Printable Reports', 'Denied', 'Allowed'],
-                    ['Operator Account Management', 'Denied', 'Allowed'],
-                    ['System & Security Settings', 'Denied', 'Allowed'],
-                  ].map(([cap, opPerm, mgmtPerm]) => (
-                    <tr key={cap} className="bg-[var(--bg-surface)]">
-                      <td className="px-3.5 py-2.5 font-medium text-[var(--text-primary)]">{cap}</td>
-                      <td
-                        className="px-3.5 py-2.5 font-mono font-semibold"
-                        style={{
-                          color:
-                            opPerm === 'Allowed'
-                              ? 'var(--status-auth-text)'
-                              : 'var(--status-alert-text)',
-                        }}
-                      >
-                        {opPerm}
-                      </td>
-                      <td
-                        className="px-3.5 py-2.5 font-mono font-semibold"
-                        style={{ color: 'var(--status-auth-text)' }}
-                      >
-                        {mgmtPerm}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
             </div>
           </div>
         </div>

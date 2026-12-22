@@ -10,16 +10,17 @@ export interface ValidationOutcome<T extends string = string> {
 export function validateLoginFields(params: {
   identifier: string;
   password: string;
-  roleLabel: string;
+  roleLabel?: string;
 }): ValidationOutcome<'identifier' | 'password'> {
   const errors: Partial<Record<'identifier' | 'password', string>> = {};
   const trimmedId = (params.identifier || '').trim();
   const trimmedPass = (params.password || '').trim();
+  const fieldLabel = params.roleLabel ? `${params.roleLabel} ID or username` : 'Username or ID';
 
   if (!trimmedId) {
-    errors.identifier = `${params.roleLabel} ID or username is required.`;
+    errors.identifier = `${fieldLabel} is required.`;
   } else if (trimmedId.length < 3) {
-    errors.identifier = `${params.roleLabel} ID or username must be at least 3 characters.`;
+    errors.identifier = `${fieldLabel} must be at least 3 characters.`;
   }
 
   if (!trimmedPass) {

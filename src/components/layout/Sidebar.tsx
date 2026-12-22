@@ -1,6 +1,5 @@
 import { NavLink } from 'react-router-dom';
 import {
-  Camera,
   ChevronLeft,
   ChevronRight,
   LogOut,
@@ -8,6 +7,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import AlprLogo from '../common/AlprLogo';
 import { useAuth } from '../../context/AuthContext';
 import { MANAGEMENT_NAV_ITEMS, OPERATOR_NAV_ITEMS } from '../../routes/routeConfig';
 
@@ -58,18 +58,10 @@ export default function Sidebar({
           style={{ borderBottom: '1px solid var(--border-sidebar)' }}
         >
           <div className="flex min-w-0 items-center gap-3">
-            <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-              style={{
-                backgroundColor: isOperator ? 'var(--accent-primary)' : 'var(--accent-secondary)',
-                color: '#FFFFFF',
-              }}
-            >
-              <Camera className="h-4.5 w-4.5" />
-            </div>
+            <AlprLogo size="sm" variant="icon" />
             <div className={isCollapsed ? 'lg:hidden' : 'min-w-0'}>
               <h1 className="truncate text-sm font-bold tracking-tight text-[var(--text-sidebar)]">
-                ALPR Vision
+                ALPR <span style={{ color: '#CA8A04' }}>Vision</span>
               </h1>
               <p
                 className="flex items-center gap-1 truncate text-[10px] font-semibold tracking-wider uppercase"
@@ -144,8 +136,8 @@ export default function Sidebar({
                   isActive
                     ? {
                         backgroundColor: 'var(--bg-sidebar-active)',
-                        borderColor: 'var(--accent-primary)',
-                        color: '#FFFFFF',
+                        borderColor: '#EAB308',
+                        color: '#18181B',
                       }
                     : {
                         borderColor: 'transparent',
@@ -182,10 +174,8 @@ export default function Sidebar({
               <span
                 className="rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase"
                 style={{
-                  backgroundColor: isOperator
-                    ? 'rgba(120, 132, 90, 0.25)'
-                    : 'rgba(64, 90, 69, 0.35)',
-                  color: '#F7F6F2',
+                  backgroundColor: isOperator ? '#FEF08A' : '#18181B',
+                  color: isOperator ? '#18181B' : '#FFFFFF',
                 }}
               >
                 {isOperator ? 'OP' : 'MGMT'}
@@ -204,9 +194,9 @@ export default function Sidebar({
               isCollapsed ? 'lg:justify-center lg:px-2' : ''
             }`}
             style={{
-              backgroundColor: 'rgba(197, 107, 98, 0.16)',
-              border: '1px solid rgba(197, 107, 98, 0.36)',
-              color: '#F4CECA',
+              backgroundColor: 'var(--status-alert-bg)',
+              border: '1px solid var(--status-alert-border)',
+              color: 'var(--status-alert-text)',
             }}
           >
             <LogOut className="h-4 w-4 shrink-0" />

@@ -64,11 +64,10 @@ export interface NormalizedApiError {
 }
 
 export function normalizeApiError(error: unknown): NormalizedApiError {
-  const activeUrl = getApiBaseUrl();
   if (axios.isAxiosError(error)) {
     if (!error.response) {
       return {
-        message: `Backend server unreachable at ${activeUrl}. Ensure your Python Flask/FastAPI server is running with CORS enabled.`,
+        message: 'Recognition service is temporarily unavailable. Please try again in a moment.',
         code: error.code || 'NETWORK_ERROR',
         status: null,
         isNetworkError: true,
@@ -109,7 +108,7 @@ export interface LoginApiResponse {
 export async function loginApi(credentials: {
   username: string;
   password: string;
-  role: string;
+  role?: string;
 }): Promise<LoginApiResponse> {
   const response = await apiClient.post<LoginApiResponse>('/api/auth/login', credentials, {
     timeout: 6000,

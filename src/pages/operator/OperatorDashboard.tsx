@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Eye,
   ScanLine,
-  Upload,
   XCircle,
 } from 'lucide-react';
 import {
@@ -27,18 +26,43 @@ import Modal from '../../components/common/Modal';
 import StatCard from '../../components/common/StatCard';
 import StatusBadge from '../../components/common/StatusBadge';
 import DetectionResult from '../../components/detection/DetectionResult';
+import { useAuth } from '../../context/AuthContext';
 import { useAppContext } from '../../context/AppContext';
 import { VEHICLE_CATEGORY_DATA } from '../../data/demoData';
 import { getChartPalette } from '../../utils/chartTheme';
-import { formatConfidence } from '../../utils/formatters';
+import { formatConfidence, getTodayIsoDate } from '../../utils/formatters';
 import type { DetectionRecord } from '../../types/alpr';
 
 export default function OperatorDashboard() {
   const navigate = useNavigate();
-  const { dashboardStats, detections, settings } = useAppContext();
+  const { session } = useAuth();
+  const { detections, activeUserProfile, settings } = useAppContext();
   const [selectedRecord, setSelectedRecord] = useState<DetectionRecord | null>(null);
 
   const chartTheme = getChartPalette(settings.theme);
+
+  const myDetections = detections.filter((d) => d.operatorId === session.user?.id);
+  const myRecognized = myDetections.filter((d) => d.status === 'Recognized');
+  const myFailed = myDetections.filter((d) => d.status !== 'Recognized');
+  const myToday = myDetections.filter((d) => d.date === getTodayIsoDate()).length;
+
+  const avgConfidence =
+    myDetections.length > 0
+      ? Number(
+          (
+            myDetections.reduce((sum, d) => sum + (Number(d.confidence) || 0), 0) /
+            myDetections.length
+          ).toFixed(1)
+        )
+      : 0;
+
+  const dashboardStats = {
+    totalVehicles: myDetections.length,
+    recognizedPlates: myRecognized.length,
+    failedAttempts: myFailed.length,
+    detectedToday: myToday,
+    avgConfidence,
+  };
 
   const successRate =
     dashboardStats.totalVehicles > 0
@@ -50,7 +74,7 @@ export default function OperatorDashboard() {
     { name: 'Failed', value: dashboardStats.failedAttempts, color: chartTheme.danger },
   ];
 
-  const latestRecognized = detections.filter((d) => d.status === 'Recognized').slice(0, 5);
+  const latestRecognized = myRecognized.slice(0, 5);
 
   const latestColumns: TableColumn<DetectionRecord>[] = [
     {
@@ -111,10 +135,14 @@ export default function OperatorDashboard() {
       <div className="surface-card flex flex-wrap items-center justify-between gap-4 px-5 py-4">
         <div>
           <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-            Checkpoint Operations Summary
+            {activeUserProfile.name}&apos;s Workspace
           </h3>
           <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-            Run vehicle plate recognition, upload checkpoint media, and review detection logs.
+            <span className="font-mono font-medium text-[var(--text-primary)]">
+              {activeUserProfile.id}
+            </span>{' '}
+            · Assigned Lane: <span className="font-mono">{session.assignedGate}</span> · Run vehicle
+            plate recognition and manage your checkpoint logs.
           </p>
         </div>
 
@@ -125,15 +153,7 @@ export default function OperatorDashboard() {
             className="btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold"
           >
             <ScanLine className="h-3.5 w-3.5" />
-            License Plate Detection
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/operator/upload')}
-            className="btn-outline inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            Upload Media
+            License Plate Detection &amp; Media
           </button>
         </div>
       </div>

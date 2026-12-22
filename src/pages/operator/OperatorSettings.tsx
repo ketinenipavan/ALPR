@@ -7,7 +7,7 @@ import type { NotificationPreferences } from '../../types/alpr';
 export default function OperatorSettings() {
   const navigate = useNavigate();
   const { logout } = useAuth();
-  const { settings, updateSettings, apiHealth } = useAppContext();
+  const { settings, updateSettings } = useAppContext();
 
   const handleNotifToggle = (key: keyof NotificationPreferences) => {
     updateSettings((prev) => ({
@@ -143,7 +143,7 @@ export default function OperatorSettings() {
               {[
                 ['Application', 'ALPR Vision'],
                 ['Role Access', 'Operator'],
-                ['Backend Status', apiHealth.state === 'online' ? 'Connected' : 'Standby'],
+                ['System Status', 'Operational'],
                 ['Supported Media', 'JPG, JPEG, PNG, MP4, WEBM, MOV'],
               ].map(([label, val]) => (
                 <div

@@ -9,7 +9,6 @@ import OperatorDashboard from '../pages/operator/OperatorDashboard';
 import OperatorSettings from '../pages/operator/OperatorSettings';
 import DetectionHistory from '../pages/shared/DetectionHistory';
 import LicensePlateDetection from '../pages/shared/LicensePlateDetection';
-import UploadVehicleMedia from '../pages/shared/UploadVehicleMedia';
 import VehicleRecords from '../pages/shared/VehicleRecords';
 import ProtectedRoute from './ProtectedRoute';
 import { ROLE_DEFAULT_ROUTES } from './routeConfig';
@@ -85,11 +84,7 @@ export default function AppRoutes() {
         />
         <Route
           path="/operator/upload"
-          element={
-            <ProtectedRoute allowedRoles={['operator']}>
-              <UploadVehicleMedia />
-            </ProtectedRoute>
-          }
+          element={<Navigate to="/operator/detection" replace />}
         />
         <Route
           path="/operator/history"
@@ -136,11 +131,7 @@ export default function AppRoutes() {
         />
         <Route
           path="/management/upload"
-          element={
-            <ProtectedRoute allowedRoles={['management']}>
-              <UploadVehicleMedia />
-            </ProtectedRoute>
-          }
+          element={<Navigate to="/management/detection" replace />}
         />
         <Route
           path="/management/history"

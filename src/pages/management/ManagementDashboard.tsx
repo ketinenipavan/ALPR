@@ -7,9 +7,7 @@ import {
   Car,
   CheckCircle2,
   Eye,
-  RefreshCw,
   ScanLine,
-  Server,
   Users,
   XCircle,
 } from 'lucide-react';
@@ -35,7 +33,6 @@ import DetectionResult from '../../components/detection/DetectionResult';
 import { useAppContext } from '../../context/AppContext';
 import {
   DAILY_TREND_DATA,
-  SYSTEM_HEALTH_INFO,
   VEHICLE_CATEGORY_DATA,
 } from '../../data/demoData';
 import { getChartPalette } from '../../utils/chartTheme';
@@ -44,7 +41,7 @@ import type { DetectionRecord } from '../../types/alpr';
 
 export default function ManagementDashboard() {
   const navigate = useNavigate();
-  const { dashboardStats, detections, apiHealth, settings } = useAppContext();
+  const { dashboardStats, detections, settings } = useAppContext();
   const [selectedRecord, setSelectedRecord] = useState<DetectionRecord | null>(null);
 
   const chartTheme = getChartPalette(settings.theme);
@@ -135,9 +132,7 @@ export default function ManagementDashboard() {
               ALPR System Operational Overview
             </h3>
             <p className="text-xs text-[var(--text-secondary)]">
-              {apiHealth.state === 'online'
-                ? `Connected to ${apiHealth.endpoint} · Latency ${apiHealth.latencyMs}ms`
-                : `Monitoring ${dashboardStats.totalSavedRecords} vehicle records across active checkpoints`}
+              Monitoring {dashboardStats.totalSavedRecords} vehicle records across active checkpoints
             </p>
           </div>
         </div>
@@ -198,120 +193,65 @@ export default function ManagementDashboard() {
         />
       </div>
 
-      {/* Daily Detection Statistics + System Health Status */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="surface-card p-5 xl:col-span-2">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                Daily Detection Statistics
-              </h3>
-              <p className="text-xs text-[var(--text-secondary)]">
-                7-day total captures vs verified plate recognitions
-              </p>
-            </div>
-            <div className="flex items-center gap-4 text-xs text-[var(--text-secondary)]">
-              <span className="flex items-center gap-1.5">
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: chartTheme.accent }}
-                />
-                Total
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: chartTheme.success }}
-                />
-                Recognized
-              </span>
-            </div>
+      {/* Daily Detection Statistics */}
+      <div className="surface-card p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+              Daily Detection Statistics
+            </h3>
+            <p className="text-xs text-[var(--text-secondary)]">
+              7-day total captures vs verified plate recognitions
+            </p>
           </div>
-
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={DAILY_TREND_DATA}
-                margin={{ top: 8, right: 10, left: -16, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} />
-                <XAxis dataKey="label" stroke={chartTheme.axis} fontSize={11} />
-                <YAxis stroke={chartTheme.axis} fontSize={11} />
-                <Tooltip contentStyle={chartTheme.tooltipStyle} />
-                <Area
-                  type="monotone"
-                  dataKey="total"
-                  name="Total Detections"
-                  stroke={chartTheme.accent}
-                  strokeWidth={2}
-                  fill={chartTheme.accent}
-                  fillOpacity={0.14}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="recognized"
-                  name="Recognized"
-                  stroke={chartTheme.success}
-                  strokeWidth={2}
-                  fill={chartTheme.success}
-                  fillOpacity={0.12}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+          <div className="flex items-center gap-4 text-xs text-[var(--text-secondary)]">
+            <span className="flex items-center gap-1.5">
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ backgroundColor: chartTheme.accent }}
+              />
+              Total
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ backgroundColor: chartTheme.success }}
+              />
+              Recognized
+            </span>
           </div>
         </div>
 
-        {/* System Health Status */}
-        <div className="surface-card flex flex-col justify-between p-5">
-          <div>
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-              <div className="flex items-center gap-2">
-                <Server className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                  System Health Status
-                </h3>
-              </div>
-              <StatusBadge status={apiHealth.state === 'online' ? 'Healthy' : 'Offline'} />
-            </div>
-
-            <div className="mt-3.5 space-y-2.5 text-xs">
-              <div className="surface-inset flex items-center justify-between px-3 py-2">
-                <span className="text-[var(--text-secondary)]">Backend API</span>
-                <span className="font-mono font-medium text-[var(--text-primary)]">
-                  {apiHealth.state === 'online' ? `Online (${apiHealth.latencyMs}ms)` : 'Unreachable'}
-                </span>
-              </div>
-              <div className="surface-inset flex items-center justify-between px-3 py-2">
-                <span className="text-[var(--text-secondary)]">Detector Model</span>
-                <span className="font-mono font-medium text-[var(--text-primary)]">
-                  {SYSTEM_HEALTH_INFO.detectorModel}
-                </span>
-              </div>
-              <div className="surface-inset flex items-center justify-between px-3 py-2">
-                <span className="text-[var(--text-secondary)]">OCR Engine</span>
-                <span className="font-mono font-medium text-[var(--text-primary)]">
-                  {SYSTEM_HEALTH_INFO.ocrModel}
-                </span>
-              </div>
-              <div className="surface-inset flex items-center justify-between px-3 py-2">
-                <span className="text-[var(--text-secondary)]">Avg Confidence</span>
-                <span className="font-mono font-medium text-[var(--text-primary)]">
-                  {dashboardStats.avgConfidence}%
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => apiHealth.refreshHealth()}
-            className="btn-outline mt-4 inline-flex w-full items-center justify-center gap-2 px-3 py-2 text-xs font-medium"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${apiHealth.state === 'checking' ? 'animate-spin' : ''}`}
-            />
-            Check /api/health
-          </button>
+        <div className="h-64 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart
+              data={DAILY_TREND_DATA}
+              margin={{ top: 8, right: 10, left: -16, bottom: 0 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} />
+              <XAxis dataKey="label" stroke={chartTheme.axis} fontSize={11} />
+              <YAxis stroke={chartTheme.axis} fontSize={11} />
+              <Tooltip contentStyle={chartTheme.tooltipStyle} />
+              <Area
+                type="monotone"
+                dataKey="total"
+                name="Total Detections"
+                stroke={chartTheme.accent}
+                strokeWidth={2}
+                fill={chartTheme.accent}
+                fillOpacity={0.14}
+              />
+              <Area
+                type="monotone"
+                dataKey="recognized"
+                name="Recognized"
+                stroke={chartTheme.success}
+                strokeWidth={2}
+                fill={chartTheme.success}
+                fillOpacity={0.12}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
         </div>
       </div>
 

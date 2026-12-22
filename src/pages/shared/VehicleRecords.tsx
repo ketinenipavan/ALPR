@@ -51,9 +51,14 @@ export default function VehicleRecords() {
     data: Record<string, unknown> | null;
   }>({ loading: false, data: null });
 
+  const scopedVehicles = useMemo(() => {
+    if (isManagement) return vehicleRecords;
+    return vehicleRecords.filter((v) => v.recordedById === session.user?.id);
+  }, [vehicleRecords, isManagement, session.user?.id]);
+
   const filteredVehicles = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return vehicleRecords.filter((v) => {
+    return scopedVehicles.filter((v) => {
       const matchesSearch =
         !q ||
         v.plateNumber.toLowerCase().includes(q) ||
@@ -66,7 +71,7 @@ export default function VehicleRecords() {
       const matchesDirection = directionFilter === 'All' || v.direction === directionFilter;
       return matchesSearch && matchesCategory && matchesPurpose && matchesDirection;
     });
-  }, [vehicleRecords, search, categoryFilter, purposeFilter, directionFilter]);
+  }, [scopedVehicles, search, categoryFilter, purposeFilter, directionFilter]);
 
   const associatedDetections = useMemo(() => {
     if (!selectedVehicle) return [];
@@ -443,7 +448,7 @@ export default function VehicleRecords() {
             )}
 
             {remoteLookup.loading && (
-              <p className="text-[var(--text-secondary)]">Querying backend registry...</p>
+              <p className="text-[var(--text-secondary)]">Loading vehicle record...</p>
             )}
             {remoteLookup.data && (
               <div className="surface-inset p-3.5">

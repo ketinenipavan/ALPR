@@ -54,9 +54,9 @@ import type {
 export const THEME_PRESETS: ThemePreset[] = [
   {
     id: 'olive-graphite',
-    label: 'Olive & Graphite',
-    desc: 'Warm off-white workspace · Charcoal sidebar',
-    swatches: ['#F7F6F2', '#FFFFFF', '#252824', '#78845A', '#405A45'],
+    label: 'Yellow & White',
+    desc: 'Crisp white workspace · Amber yellow accents',
+    swatches: ['#FFFFFF', '#F8F9FA', '#FACC15', '#EAB308', '#18181B'],
   },
   {
     id: 'warm-sand',
@@ -78,14 +78,14 @@ const DEFAULT_SETTINGS: AppSettings = {
     name: 'Arjun Mehta',
     operatorId: 'OP-2048',
     username: 'arjun.mehta',
-    email: 'arjun.mehta@alpr-vision.local',
+    email: 'arjun.mehta@alpr-vision.com',
     station: 'GATE-01 · North Entry',
   },
   managementProfile: {
     name: 'Kavita Rao',
     managementId: 'MGR-1001',
-    username: 'admin.ops',
-    email: 'kavita.rao@alpr-vision.local',
+    username: 'Admin@alpr',
+    email: 'kavita.rao@alpr-vision.com',
     department: 'Central ALPR Operations',
   },
   notifications: {
@@ -114,7 +114,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   },
 };
 
-const VEHICLES_STORAGE_KEY = 'alpr_vision_vehicle_registry_v2';
+const VEHICLES_STORAGE_KEY = 'alpr_vision_vehicle_registry_v3';
 
 function loadStoredSettings(): AppSettings {
   try {
@@ -174,9 +174,9 @@ function loadStoredVehicles(): VehicleRecord[] {
     const raw = localStorage.getItem(VEHICLES_STORAGE_KEY);
     if (!raw) return INITIAL_VEHICLE_RECORDS;
     const parsed = JSON.parse(raw) as VehicleRecord[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_VEHICLE_RECORDS;
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
-    return INITIAL_VEHICLE_RECORDS;
+    return [];
   }
 }
 
@@ -243,24 +243,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     today: 0,
   });
   const [globalSearch, setGlobalSearch] = useState('');
-  const [notifications, setNotifications] = useState<SystemNotification[]>([
-    {
-      id: 'notif-1',
-      title: 'System Ready',
-      message: 'Vehicle plate recognition and centralized vehicle registry initialized.',
-      time: '14:12',
-      type: 'info',
-      read: false,
-    },
-    {
-      id: 'notif-2',
-      title: 'Low-Confidence Detection',
-      message: 'Frame DET-1045 at CAM-01 returned 49.2% confidence (Failed).',
-      time: '13:18',
-      type: 'warning',
-      read: false,
-    },
-  ]);
+  const [notifications, setNotifications] = useState<SystemNotification[]>([]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', settings.theme || 'olive-graphite');

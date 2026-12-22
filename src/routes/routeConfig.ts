@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   ScanLine,
   Settings,
-  Upload,
   type LucideIcon,
 } from 'lucide-react';
 import type { UserRole } from '../types/alpr';
@@ -30,7 +29,6 @@ export const ROLE_DEFAULT_ROUTES: Record<UserRole, string> = {
 export const OPERATOR_NAV_ITEMS: NavItem[] = [
   { to: '/operator/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/operator/detection', label: 'License Plate Detection', icon: ScanLine },
-  { to: '/operator/upload', label: 'Upload Vehicle Media', icon: Upload },
   { to: '/operator/history', label: 'Detection History', icon: History },
   { to: '/operator/vehicles', label: 'Vehicle Records', icon: Car },
   { to: '/operator/settings', label: 'Settings', icon: Settings },
@@ -39,7 +37,6 @@ export const OPERATOR_NAV_ITEMS: NavItem[] = [
 export const MANAGEMENT_NAV_ITEMS: NavItem[] = [
   { to: '/management/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/management/detection', label: 'License Plate Detection', icon: ScanLine },
-  { to: '/management/upload', label: 'Upload Vehicle Media', icon: Upload },
   { to: '/management/history', label: 'Detection History', icon: History },
   { to: '/management/analytics', label: 'Analytics & Reports', icon: BarChart3 },
   { to: '/management/vehicles', label: 'Vehicle Records', icon: Car },
@@ -52,12 +49,8 @@ export const ROUTE_METADATA: Record<string, RouteMeta> = {
     breadcrumbs: ['Operator', 'Dashboard'],
   },
   '/operator/detection': {
-    title: 'License Plate Detection',
+    title: 'License Plate Detection & Media',
     breadcrumbs: ['Operator', 'License Plate Detection'],
-  },
-  '/operator/upload': {
-    title: 'Upload Vehicle Media',
-    breadcrumbs: ['Operator', 'Upload Vehicle Media'],
   },
   '/operator/history': {
     title: 'Detection History',
@@ -76,12 +69,8 @@ export const ROUTE_METADATA: Record<string, RouteMeta> = {
     breadcrumbs: ['Management', 'Dashboard'],
   },
   '/management/detection': {
-    title: 'License Plate Detection',
+    title: 'License Plate Detection & Media',
     breadcrumbs: ['Management', 'License Plate Detection'],
-  },
-  '/management/upload': {
-    title: 'Upload Vehicle Media',
-    breadcrumbs: ['Management', 'Upload Vehicle Media'],
   },
   '/management/history': {
     title: 'Detection History',

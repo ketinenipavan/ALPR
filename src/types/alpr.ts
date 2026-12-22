@@ -24,7 +24,7 @@ export interface AuthSession {
 export interface LoginPayload {
   identifier: string;
   password: string;
-  role: UserRole;
+  role?: UserRole;
   rememberMe: boolean;
 }
 

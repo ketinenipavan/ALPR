@@ -64,7 +64,7 @@ export default function Navbar({ pageTitle, breadcrumbs = [], onOpenSidebar }: N
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-white px-4 py-3 sm:px-6">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <button
